@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Agenda de Representantes - Clínica Otorrino</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- SDKs do Firebase (Versão de Compatibilidade) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-hover: #08355b;
+            --bg-body: #f4f7fa;
+            --bg-card: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Telas */
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        /* Tela de Login */
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), #1d6fa5);
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-card h1 {
+            color: var(--primary);
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Cabeçalho do App */
+        header {
+            background: linear-gradient(135deg, var(--primary), #1d6fa5);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 15px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            width: auto;
+            border: none;
+        }
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Grid layouts */
+        .container {
+            width: min(1200px, 95%);
+            margin: 15px auto;
+            display: grid;
+            gap: 15px;
+            flex: 1;
+        }
+
+        /* Grid do Admin: duas colunas */
+        .grid-admin {
+            grid-template-columns: 1.8fr 1.2fr;
+        }
+
+        /* Grid do Rep: coluna única */
+        .grid-rep {
+            grid-template-columns: 1fr;
+            max-width: 800px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .card h2 {
+            color: var(--primary);
+            font-size: 16px;
+            font-weight: 600;
+            border-left: 4px solid var(--primary);
+            padding-left: 8px;
+            line-height: 1.2;
+        }
+
+        .filter-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            outline: none;
+        }
+
+        .filter-group-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* FILTROS COMPACTOS PARA CELULAR */
+        .filter-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap; /* Evita a necessidade de rolagem lateral */
+            padding-bottom: 2px;
+        }
+
+        .filter-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            flex-grow: 1;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .lista-medicos {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .medico {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+            gap: 12px;
+            background: #fff;
+        }
+
+        .medico-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .medico-info .horario {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .medico-info .timestamp {
+            font-size: 10px;
+            color: #a0aec0;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .status {
+            padding: 6px 10px;
+            border-radius: 30px;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            text-align: center;
+            min-width: 115px;
+            flex-shrink: 0;
+        }
+
+        .status.sim { background: var(--success); }
+        .status.nao { background: var(--danger); }
+        .status.agendamento { background: var(--warning); }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            outline: none;
+            background-color: #fff;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .btn-secundario {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            left: 20px;
+            margin: auto;
+            max-width: 350px;
+            background: #2d3748;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 13px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+            font-size: 11px;
+            border-top: 1px solid var(--border);
+            background: white;
+            margin-top: auto;
+        }
+
+        @media(max-width: 850px){
+            .grid-admin {
+                grid-template-columns: 1fr;
+            }
+            .medico {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .status {
+                width: 100%;
+                padding: 8px;
+            }
+            header {
+                padding: 15px 10px;
+            }
+            header h1 {
+                font-size: 18px;
+                margin-bottom: 2px;
+                padding-right: 60px;
+                text-align: left;
+            }
+            header p {
+                font-size: 11px;
+                text-align: left;
+            }
+            .logout-btn {
+                top: 50%;
+                transform: translateY(-50%);
+                padding: 6px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= TELA DE LOGIN ================= -->
+    <div id="tela-login" class="page active">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>Clínica Otorrino</h1>
+                <p>Insira seus dados de acesso</p>
+                <div class="form-group" style="text-align: left;">
+                    <div>
+                        <label for="usuario">Usuário</label>
+                        <input type="text" id="usuario" placeholder="admin ou representante" style="margin-top: 4px;">
+                    </div>
+                    <div>
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" placeholder="Sua senha" style="margin-top: 4px;">
+                    </div>
+                    <button onclick="realizarLogin()" style="margin-top: 8px;">Entrar no Painel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= TELA ADMINISTRADOR ================= -->
+    <div id="tela-admin" class="page">
+        <header>
+            <h1>Clínica Otorrino</h1>
+            <p>Painel - Administrador</p>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </header>
+
+        <div class="container grid-admin">
+            <div class="card">
+                <h2>Médicos disponíveis hoje (Admin)</h2>
+                
+                <div class="filter-section">
+                    <div class="search-box">
+                        <input type="text" id="busca-admin" placeholder="Buscar médico pelo nome..." oninput="desenhar('admin')">
+                    </div>
+                    <div class="filter-group-label">Filtrar por Dia</div>
+                    <div class="filter-buttons" id="filtro-dias-admin">
+                        <button class="filter-btn active" onclick="definirFiltroDia('todos', this, 'admin')">Todos</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('segunda', this, 'admin')">Seg</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('terça', this, 'admin')">Ter</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('quarta', this, 'admin')">Qua</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('quinta', this, 'admin')">Qui</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('sexta', this, 'admin')">Sex</button>
+                    </div>
+                </div>
+                <div id="lista-admin" class="lista-medicos"></div>
+            </div>
+
+            <div class="card">
+                <h2>Gerenciador de Status</h2>
+                <div class="form-group">
+                    <div>
+                        <label for="medico">Selecione o Médico</label>
+                        <select id="medico" style="margin-top: 4px;"></select>
+                    </div>
+                    <div>
+                        <label for="status">Status de Recepção</label>
+                        <select id="status" style="margin-top: 4px;">
+                            <option value="sim">Recebe Representantes</option>
+                            <option value="nao">Não Recebe</option>
+                            <option value="agendamento">Somente Agendamento</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="horario">Horário / Observação</label>
+                        <input id="horario" placeholder="Ex: Segunda-feira • Manhã" style="margin-top: 4px;">
+                    </div>
+                    <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px;">
+                        <button onclick="salvar()">Salvar na Nuvem</button>
+                        <button class="btn-secundario" onclick="resetar()">Restaurar Originais</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer>Atualizado em tempo real • Clínica Otorrino</footer>
+    </div>
+
+    <!-- ================= TELA REPRESENTANTE ================= -->
+    <div id="tela-rep" class="page">
+        <header>
+            <h1>Clínica Otorrino</h1>
+            <p>Painel de Agenda de Representantes</p>
+            <button class="logout-btn" onclick="logout()">Sair</button>
+        </header>
+
+        <div class="container grid-rep">
+            <div class="card">
+                <h2>Médicos disponíveis hoje</h2>
+                
+                <div class="filter-section">
+                    <div class="search-box">
+                        <input type="text" id="busca-rep" placeholder="Buscar médico pelo nome..." oninput="desenhar('rep')">
+                    </div>
+                    <div class="filter-group-label">Filtrar por Dia</div>
+                    <div class="filter-buttons" id="filtro-dias-rep">
+                        <button class="filter-btn active" onclick="definirFiltroDia('todos', this, 'rep')">Todos</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('segunda', this, 'rep')">Seg</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('terça', this, 'rep')">Ter</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('quarta', this, 'rep')">Qua</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('quinta', this, 'rep')">Qui</button>
+                        <button class="filter-btn" onclick="definirFiltroDia('sexta', this, 'rep')">Sex</button>
+                    </div>
+                </div>
+                <div id="lista-rep" class="lista-medicos"></div>
+            </div>
+        </div>
+        <footer>Atualizado em tempo real • Clínica Otorrino</footer>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ================= CONFIGURAÇÃO DO FIREBASE =================
+        const firebaseConfig = {
+            apiKey: "AIzaSyA8rgNrBIulvZenaWwTOnsu2piBzJ_-sKo",
+            authDomain: "representante-e4c2a.firebaseapp.com",
+            databaseURL: "https://representante-e4c2a-default-rtdb.firebaseio.com",
+            projectId: "representante-e4c2a",
+            storageBucket: "representante-e4c2a.firebasestorage.app",
+            messagingSenderId: "996167575426",
+            appId: "1:996167575426:web:945db9efffd7e1e02b919b",
+            measurementId: "G-Q9VWLHYCDZ"
+        };
+
+        // Inicializa o Firebase (Apenas se as chaves forem preenchidas)
+        let database = null;
+        if(firebaseConfig.apiKey !== "SUA_API_KEY") {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+        }
+
+        // ================= CONTROLE DE LOGINS =================
+        const USUARIOS = {
+            admin: { usuario: "admin", senha: "123", tela: "tela-admin" },
+            representante: { usuario: "otorrino", senha: "321", tela: "tela-rep" }
+        };
+
+        const padrao = [
+            { nome: "Marco Aurélio", status: "sim", horario: "Terça-feira • Manhã" },
+            { nome: "Allex Itar Ogawa", status: "sim", horario: "Quinta-feira • Tarde" },
+            { nome: "Lúcio Eidy Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente" },
+            { nome: "Orson Norio Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente" },
+            { nome: "André Toshio Matsuda", status: "sim", horario: "Segunda a Quinta • A partir das 10h30 | Sexta • Tarde" },
+            { nome: "Denis Ueda", status: "sim", horario: "Segunda a Sexta • Tarde" },
+            { nome: "Gustavo Alcântara", status: "sim", horario: "Segunda • Dia todo | Terça • Tarde | Quarta • Manhã | Quinta • Tarde" },
+            { nome: "Eduardo Farinazzo", status: "sim", horario: "Quarta • Tarde | Quinta • Dia todo | Sexta • Manhã" }
+        ];
+
+        let medicos = padrao.map(m => ({ ...m, atualizadoEm: null }));
+        let filtroDia = 'todos';
+
+        const sessaoSalva = localStorage.getItem("clinica_sessao");
+        if(sessaoSalva && USUARIOS[sessaoSalva]) {
+            mudarTela(USUARIOS[sessaoSalva].tela);
+        }
+
+        function realizarLogin() {
+            const uInput = document.getElementById("usuario").value.trim().toLowerCase();
+            const sInput = document.getElementById("senha").value;
+
+            let credencialValida = null;
+            for (let chave in USUARIOS) {
+                if (USUARIOS[chave].usuario === uInput && USUARIOS[chave].senha === sInput) {
+                    credencialValida = USUARIOS[chave];
+                    break;
+                }
+            }
+
+            if(credencialValida) {
+                localStorage.setItem("clinica_sessao", uInput);
+                mudarTela(credencialValida.tela);
+                mostrarToast("Acesso concedido!");
+            } else {
+                mostrarToast("Usuário ou senha incorretos.");
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem("clinica_sessao");
+            mudarTela("tela-login");
+        }
+
+        function mudarTela(idTela) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.getElementById(idTela).classList.add("active");
+            if(idTela !== 'tela-login') {
+                escutarBanco();
+            }
+        }
+
+        function escutarBanco() {
+            if (database) {
+                database.ref("medicos").on("value", (snapshot) => {
+                    const dados = snapshot.val();
+                    if(dados) {
+                        medicos = dados;
+                        carregarSelect();
+                        desenhar('admin');
+                        desenhar('rep');
+                    } else {
+                        database.ref("medicos").set(medicos);
+                    }
+                });
+            } else {
+                const locais = localStorage.getItem("medicos_local");
+                if (locais) medicos = JSON.parse(locais);
+                carregarSelect();
+                desenhar('admin');
+                desenhar('rep');
+            }
+        }
+
+        function carregarSelect() {
+            const medicoSelect = document.getElementById("medico");
+            if(!medicoSelect) return;
+            medicoSelect.innerHTML = "";
+            medicos.forEach((m, i) => {
+                let op = document.createElement("option");
+                op.value = i;
+                op.textContent = m.nome;
+                medicoSelect.appendChild(op);
+            });
+            preencherCampos();
+        }
+
+        function preencherCampos() {
+            const medicoSelect = document.getElementById("medico");
+            if(!medicoSelect || !medicos[medicoSelect.value]) return;
+            let m = medicos[medicoSelect.value];
+            document.getElementById("status").value = m.status;
+            document.getElementById("horario").value = m.horario;
+        }
+
+        if(document.getElementById("medico")) {
+            document.getElementById("medico").onchange = preencherCampos;
+        }
+
+        function verificarDiaNoHorario(textoHorario, diaAlvo) {
+            if (diaAlvo === 'todos') return true;
+            const texto = textoHorario.toLowerCase();
+            const diasDaSemana = ['segunda', 'terça', 'quarta', 'quinta', 'sexta'];
+            const idxAlvo = diasDaSemana.indexOf(diaAlvo);
+
+            if (texto.includes("segunda a sexta")) return idxAlvo >= 0 && idxAlvo <= 4;
+            if (texto.includes("segunda a quinta")) return idxAlvo >= 0 && idxAlvo <= 3;
+            
+            const normalizar = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            return normalizar(texto).includes(normalizar(diaAlvo));
+        }
+
+        function desenhar(tipoPainel) {
+            const containerLista = document.getElementById(`lista-${tipoPainel}`);
+            if(!containerLista) return;
+
+            containerLista.innerHTML = "";
+            const termoBusca = document.getElementById(`busca-${tipoPainel}`).value.toLowerCase();
+
+            const filtrados = medicos.filter(m => {
+                const atendeFiltroDia = verificarDiaNoHorario(m.horario, filtroDia);
+                const atendeBusca = m.nome.toLowerCase().includes(termoBusca);
+                return atendeFiltroDia && atendeBusca;
+            });
+
+            if (filtrados.length === 0) {
+                containerLista.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px;">Nenhum registro correspondente.</div>`;
+                return;
+            }
+
+            filtrados.forEach(m => {
+                let cor = m.status;
+                let texto = m.status === 'sim' ? 'Recebe' : m.status === 'nao' ? 'Não Recebe' : 'Agendamento';
+                let updateBadge = m.atualizadoEm ? `<span class="timestamp">Atualizado em: ${m.atualizadoEm}</span>` : '';
+
+                containerLista.innerHTML += `
+                    <div class="medico">
+                        <div class="medico-info">
+                            <h3>${m.nome}</h3>
+                            <p class="horario">${m.horario}</p>
+                            ${updateBadge}
+                        </div>
+                        <div class="status ${cor}">${texto}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function definirFiltroDia(dia, botao, tipoPainel) {
+            filtroDia = dia;
+            document.querySelectorAll(`#filtro-dias-${tipoPainel} .filter-btn`).forEach(b => b.classList.remove('active'));
+            botao.classList.add('active');
+            desenhar(tipoPainel);
+        }
+
+        function salvar() {
+            const medicoSelect = document.getElementById("medico");
+            let idx = medicoSelect.value;
+            const agora = new Date();
+            const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+            medicos[idx].status = document.getElementById("status").value;
+            medicos[idx].horario = document.getElementById("horario").value;
+            medicos[idx].atualizadoEm = dataFormatada;
+
+            if (database) {
+                database.ref("medicos").set(medicos).then(() => {
+                    mostrarToast("Alterações propagadas para todos!");
+                });
+            } else {
+                localStorage.setItem("medicos_local", JSON.stringify(medicos));
+                desenhar('admin');
+                mostrarToast("Salvo localmente (Configure o Firebase para sincronizar!).");
+            }
+        }
+
+        function resetar() {
+            if (confirm("Deseja restaurar os dados iniciais?")) {
+                medicos = padrao.map(m => ({ ...m, atualizadoEm: null }));
+                if (database) {
+                    database.ref("medicos").set(medicos);
+                } else {
+                    localStorage.setItem("medicos_local", JSON.stringify(medicos));
+                    desenhar('admin');
+                }
+                mostrarToast("Configurações originais restauradas!");
+            }
+        }
+
+        function mostrarToast(mensagem) {
+            const toast = document.getElementById("toast");
+            toast.textContent = mensagem;
+            toast.style.display = "block";
+            setTimeout(() => { toast.style.display = "none"; }, 3500);
+        }
+    </script>
+</body>
+</html>
