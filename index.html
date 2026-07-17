@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Agenda de Representantes - Clínica Otorrino</title>
+    <title>Agenda de Representantes - Audioclínica</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- SDKs do Firebase (Versão de Compatibilidade) -->
@@ -12,16 +12,22 @@
 
     <style>
         :root {
-            --primary: #0f4c81;
-            --primary-hover: #08355b;
-            --bg-body: #f4f7fa;
-            --bg-card: #ffffff;
-            --text-main: #2d3748;
-            --text-muted: #718096;
-            --border: #e2e8f0;
-            --success: #2ecc71;
-            --danger: #e74c3c;
-            --warning: #f39c12;
+            --primary: #0A2540;          /* Azul Marinho Escuro */
+            --primary-hover: #001226;    /* Azul Marinho Mais Escuro */
+            --accent: #C5A059;           /* Dourado Elegante */
+            --accent-hover: #B38F46;     /* Dourado Mais Escuro */
+            --bg-body: #F8FAFC;          /* Fundo Branco/Off-White limpo */
+            --bg-card: #ffffff;          /* Fundo dos Cards Branco */
+            --text-main: #1E293B;        /* Texto Principal Escuro */
+            --text-muted: #64748B;       /* Texto Secundário */
+            --border: #E2E8F0;           /* Bordas Suaves */
+            --success: #10B981;          /* Verde Sucesso */
+            --danger: #EF4444;           /* Vermelho Erro */
+            --warning: #F59E0B;          /* Amarelo Alerta */
+            
+            /* Cores para as unidades */
+            --cor-matriz: #0A2540;       /* Mantém a identidade marinho */
+            --cor-filial: #C5A059;       /* Destaca a filial em dourado */
         }
 
         * {
@@ -57,23 +63,26 @@
             justify-content: center;
             min-height: 100vh;
             padding: 20px;
-            background: linear-gradient(135deg, var(--primary), #1d6fa5);
+            background: linear-gradient(135deg, var(--primary), #11385C);
+            border-bottom: 5px solid var(--accent);
         }
 
         .login-card {
             background: white;
             padding: 40px 30px;
             border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
             width: 100%;
             max-width: 400px;
             text-align: center;
+            border-top: 4px solid var(--accent);
         }
 
         .login-card h1 {
             color: var(--primary);
-            font-size: 24px;
-            margin-bottom: 8px;
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 4px;
         }
 
         .login-card p {
@@ -84,23 +93,26 @@
 
         /* Cabeçalho do App */
         header {
-            background: linear-gradient(135deg, var(--primary), #1d6fa5);
+            background: var(--primary);
             color: white;
             padding: 20px 15px;
             text-align: center;
-            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.15);
+            box-shadow: 0 4px 12px rgba(10, 37, 64, 0.1);
             position: relative;
+            border-bottom: 3px solid var(--accent);
         }
 
         header h1 {
             font-size: 22px;
             font-weight: 700;
             margin-bottom: 4px;
+            color: #FFFFFF;
         }
 
         header p {
             font-size: 13px;
-            opacity: 0.9;
+            color: var(--accent);
+            font-weight: 500;
         }
 
         .logout-btn {
@@ -108,7 +120,7 @@
             top: 50%;
             transform: translateY(-50%);
             right: 15px;
-            background: rgba(255, 255, 255, 0.15);
+            background: transparent;
             color: white;
             padding: 6px 12px;
             border-radius: 8px;
@@ -116,18 +128,21 @@
             font-weight: 600;
             cursor: pointer;
             width: auto;
-            border: none;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.2s ease;
         }
         .logout-btn:hover {
-            background: rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         /* Grid layouts */
         .container {
             width: min(1200px, 95%);
-            margin: 15px auto;
+            margin: 20px auto;
             display: grid;
-            gap: 15px;
+            gap: 20px;
             flex: 1;
         }
 
@@ -145,36 +160,40 @@
         .card {
             background: var(--bg-card);
             border-radius: 16px;
-            padding: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
             border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
 
         .card h2 {
             color: var(--primary);
-            font-size: 16px;
+            font-size: 17px;
             font-weight: 600;
-            border-left: 4px solid var(--primary);
-            padding-left: 8px;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
             line-height: 1.2;
         }
 
         .filter-section {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .search-box input {
             width: 100%;
-            padding: 10px 14px;
+            padding: 11px 14px;
             border-radius: 10px;
             border: 1px solid var(--border);
             font-size: 13px;
             outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box input:focus {
+            border-color: var(--accent);
         }
 
         .filter-group-label {
@@ -183,13 +202,14 @@
             color: var(--text-muted);
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            margin-top: 2px;
         }
 
-        /* FILTROS COMPACTOS PARA CELULAR */
+        /* FILTROS COMPACTOS */
         .filter-buttons {
             display: flex;
             gap: 6px;
-            flex-wrap: wrap; /* Evita a necessidade de rolagem lateral */
+            flex-wrap: wrap;
             padding-bottom: 2px;
         }
 
@@ -197,14 +217,19 @@
             background: transparent;
             color: var(--text-muted);
             border: 1px solid var(--border);
-            padding: 6px 10px;
-            border-radius: 12px;
+            padding: 7px 12px;
+            border-radius: 10px;
             font-size: 11px;
             font-weight: 500;
             cursor: pointer;
             flex-grow: 1;
             text-align: center;
             transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent);
+            color: var(--primary);
         }
 
         .filter-btn.active {
@@ -214,10 +239,17 @@
             font-weight: 600;
         }
 
+        /* Estilo específico para os botões seletores de Unidade */
+        .filter-btn.unit-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--primary);
+        }
+
         .lista-medicos {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .medico {
@@ -226,36 +258,61 @@
             align-items: center;
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 12px;
+            padding: 14px;
             gap: 12px;
             background: #fff;
+            transition: box-shadow 0.2s;
+        }
+        .medico:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+
+        .medico-header-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .medico-info h3 {
             font-size: 14px;
             font-weight: 600;
+            color: var(--primary);
         }
+
+        .badge-unidade {
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            color: white;
+            display: inline-block;
+        }
+        .badge-unidade.matriz { background-color: var(--cor-matriz); border: 1px solid rgba(255,255,255,0.1); }
+        .badge-unidade.filial { background-color: var(--cor-filial); color: var(--primary); }
 
         .medico-info .horario {
             font-size: 12px;
             color: var(--text-muted);
+            margin-top: 3px;
         }
 
         .medico-info .timestamp {
             font-size: 10px;
-            color: #a0aec0;
-            margin-top: 4px;
+            color: #94A3B8;
+            margin-top: 5px;
             display: block;
         }
 
         .status {
-            padding: 6px 10px;
+            padding: 7px 12px;
             border-radius: 30px;
             color: white;
             font-size: 11px;
             font-weight: 600;
             text-align: center;
-            min-width: 115px;
+            min-width: 120px;
             flex-shrink: 0;
         }
 
@@ -273,18 +330,22 @@
 
         input, select {
             width: 100%;
-            padding: 10px;
+            padding: 11px;
             border-radius: 10px;
             border: 1px solid var(--border);
             font-size: 13px;
             outline: none;
             background-color: #fff;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
         }
 
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 14px;
         }
 
         button {
@@ -297,12 +358,29 @@
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Botão salvar ganha destaque dourado */
+        .btn-salvar {
+            background: var(--accent);
+            color: var(--primary);
+        }
+        .btn-salvar:hover {
+            background: var(--accent-hover);
         }
 
         .btn-secundario {
             background: transparent;
             color: var(--text-muted);
             border: 1px solid var(--border);
+        }
+        .btn-secundario:hover {
+            background: rgba(0, 0, 0, 0.02);
+            color: var(--primary);
         }
 
         .toast {
@@ -312,13 +390,14 @@
             left: 20px;
             margin: auto;
             max-width: 350px;
-            background: #2d3748;
+            background: var(--primary);
             color: white;
+            border-left: 4px solid var(--accent);
             padding: 12px 20px;
             border-radius: 8px;
             font-size: 13px;
             text-align: center;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
             display: none;
             z-index: 1000;
         }
@@ -340,17 +419,17 @@
             .medico {
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 8px;
+                gap: 10px;
             }
             .status {
                 width: 100%;
-                padding: 8px;
+                padding: 9px;
             }
             header {
                 padding: 15px 10px;
             }
             header h1 {
-                font-size: 18px;
+                font-size: 19px;
                 margin-bottom: 2px;
                 padding-right: 60px;
                 text-align: left;
@@ -373,7 +452,7 @@
     <div id="tela-login" class="page active">
         <div class="login-container">
             <div class="login-card">
-                <h1>Clínica Otorrino</h1>
+                <h1>Audioclínica</h1>
                 <p>Insira seus dados de acesso</p>
                 <div class="form-group" style="text-align: left;">
                     <div>
@@ -384,7 +463,7 @@
                         <label for="senha">Senha</label>
                         <input type="password" id="senha" placeholder="Sua senha" style="margin-top: 4px;">
                     </div>
-                    <button onclick="realizarLogin()" style="margin-top: 8px;">Entrar no Painel</button>
+                    <button class="btn-salvar" onclick="realizarLogin()" style="margin-top: 8px;">Entrar no Painel</button>
                 </div>
             </div>
         </div>
@@ -393,7 +472,7 @@
     <!-- ================= TELA ADMINISTRADOR ================= -->
     <div id="tela-admin" class="page">
         <header>
-            <h1>Clínica Otorrino</h1>
+            <h1>Audioclínica</h1>
             <p>Painel - Administrador</p>
             <button class="logout-btn" onclick="logout()">Sair</button>
         </header>
@@ -439,19 +518,19 @@
                         <input id="horario" placeholder="Ex: Segunda-feira • Manhã" style="margin-top: 4px;">
                     </div>
                     <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px;">
-                        <button onclick="salvar()">Salvar na Nuvem</button>
+                        <button class="btn-salvar" onclick="salvar()">Salvar na Nuvem</button>
                         <button class="btn-secundario" onclick="resetar()">Restaurar Originais</button>
                     </div>
                 </div>
             </div>
         </div>
-        <footer>Atualizado em tempo real • Clínica Otorrino</footer>
+        <footer>Atualizado em tempo real • Audioclínica</footer>
     </div>
 
     <!-- ================= TELA REPRESENTANTE ================= -->
     <div id="tela-rep" class="page">
         <header>
-            <h1>Clínica Otorrino</h1>
+            <h1>Audioclínica</h1>
             <p>Painel de Agenda de Representantes</p>
             <button class="logout-btn" onclick="logout()">Sair</button>
         </header>
@@ -464,6 +543,15 @@
                     <div class="search-box">
                         <input type="text" id="busca-rep" placeholder="Buscar médico pelo nome..." oninput="desenhar('rep')">
                     </div>
+                    
+                    <!-- SELETOR DE UNIDADE: EXCLUSIVO DO REPRESENTANTE -->
+                    <div class="filter-group-label">Filtrar por Unidade</div>
+                    <div class="filter-buttons" id="filtro-unidade-rep">
+                        <button class="filter-btn unit-btn active" onclick="definirFiltroUnidade('todos', this)">Ver Todas</button>
+                        <button class="filter-btn unit-btn" onclick="definirFiltroUnidade('Matriz', this)">Matriz</button>
+                        <button class="filter-btn unit-btn" onclick="definirFiltroUnidade('Filial', this)">Filial</button>
+                    </div>
+
                     <div class="filter-group-label">Filtrar por Dia</div>
                     <div class="filter-buttons" id="filtro-dias-rep">
                         <button class="filter-btn active" onclick="definirFiltroDia('todos', this, 'rep')">Todos</button>
@@ -477,13 +565,14 @@
                 <div id="lista-rep" class="lista-medicos"></div>
             </div>
         </div>
-        <footer>Atualizado em tempo real • Clínica Otorrino</footer>
+        <footer>Atualizado em tempo real • Audioclínica</footer>
     </div>
 
     <div id="toast" class="toast"></div>
 
     <script>
         // ================= CONFIGURAÇÃO DO FIREBASE =================
+
         const firebaseConfig = {
             apiKey: "AIzaSyA8rgNrBIulvZenaWwTOnsu2piBzJ_-sKo",
             authDomain: "representante-e4c2a.firebaseapp.com",
@@ -495,7 +584,6 @@
             measurementId: "G-Q9VWLHYCDZ"
         };
 
-        // Inicializa o Firebase (Apenas se as chaves forem preenchidas)
         let database = null;
         if(firebaseConfig.apiKey !== "SUA_API_KEY") {
             firebase.initializeApp(firebaseConfig);
@@ -504,23 +592,33 @@
 
         // ================= CONTROLE DE LOGINS =================
         const USUARIOS = {
-            admin: { usuario: "admin", senha: "123", tela: "tela-admin" },
+            admin: { usuario: "admin", senha: "1436", tela: "tela-admin" },
             representante: { usuario: "otorrino", senha: "321", tela: "tela-rep" }
         };
 
         const padrao = [
-            { nome: "Marco Aurélio", status: "sim", horario: "Terça-feira • Manhã" },
-            { nome: "Allex Itar Ogawa", status: "sim", horario: "Quinta-feira • Tarde" },
-            { nome: "Lúcio Eidy Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente" },
-            { nome: "Orson Norio Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente" },
-            { nome: "André Toshio Matsuda", status: "sim", horario: "Segunda a Quinta • A partir das 10h30 | Sexta • Tarde" },
-            { nome: "Denis Ueda", status: "sim", horario: "Segunda a Sexta • Tarde" },
-            { nome: "Gustavo Alcântara", status: "sim", horario: "Segunda • Dia todo | Terça • Tarde | Quarta • Manhã | Quinta • Tarde" },
-            { nome: "Eduardo Farinazzo", status: "sim", horario: "Quarta • Tarde | Quinta • Dia todo | Sexta • Manhã" }
+            // MATRIZ
+            { nome: "Marco Aurélio", unidade: "Matriz", status: "sim", horario: "Terça-feira • Manhã" },
+            { nome: "Allex Itar Ogawa", unidade: "Matriz", status: "sim", horario: "Quinta-feira • Tarde" },
+            { nome: "Lúcio Eidy Takemoto", unidade: "Matriz", status: "sim", horario: "Sexta-feira • Após o último paciente" },
+            { nome: "Orson Norio Takemoto", unidade: "Matriz", status: "sim", horario: "Sexta-feira • Após o último paciente" },
+            { nome: "André Toshio Matsuda", unidade: "Matriz", status: "sim", horario: "Segunda a Quinta • A partir das 10h30 | Sexta • Tarde" },
+            { nome: "Denis Ueda", unidade: "Matriz", status: "sim", horario: "Segunda a Sexta • Tarde" },
+            { nome: "Gustavo Alcântara", unidade: "Matriz", status: "sim", horario: "Segunda • Dia todo | Terça • Tarde | Quarta • Manhã | Quinta • Tarde" },
+            { nome: "Eduardo Farinazzo", unidade: "Matriz", status: "sim", horario: "Quarta • Tarde | Quinta • Dia todo | Sexta • Manhã" },
+            
+            // FILIAL
+            { nome: "Fabrizio Almeida Prado", unidade: "Filial", status: "sim", horario: "Segunda-feira, Terça-feira, Quinta-feira • Período da tarde" },
+            { nome: "Felipe De Oliveira", unidade: "Filial", status: "sim", horario: "Quarta-feira • 13h30" },
+            { nome: "João Paulo Bispo", unidade: "Filial", status: "sim", horario: "Terça-feira, Quarta-feira, Sexta-feira • De manhã" },
+            { nome: "Heloisa Bortholazzi", unidade: "Filial", status: "sim", horario: "Terça-feira, Sexta-feira • Após o último paciente (11h30)" },
+            { nome: "Carolina Dorigon", unidade: "Filial", status: "sim", horario: "Quinta-feira • Após o último paciente (17h30)" },
+            { nome: "Bruna Maria Cristino", unidade: "Filial", status: "sim", horario: "Terça-feira • Após o último paciente (11h30)" }
         ];
 
         let medicos = padrao.map(m => ({ ...m, atualizadoEm: null }));
         let filtroDia = 'todos';
+        let filtroUnidade = 'todos';
 
         const sessaoSalva = localStorage.getItem("clinica_sessao");
         if(sessaoSalva && USUARIOS[sessaoSalva]) {
@@ -590,7 +688,7 @@
             medicos.forEach((m, i) => {
                 let op = document.createElement("option");
                 op.value = i;
-                op.textContent = m.nome;
+                op.textContent = `${m.nome} (${m.unidade || 'Matriz'})`;
                 medicoSelect.appendChild(op);
             });
             preencherCampos();
@@ -631,7 +729,14 @@
             const filtrados = medicos.filter(m => {
                 const atendeFiltroDia = verificarDiaNoHorario(m.horario, filtroDia);
                 const atendeBusca = m.nome.toLowerCase().includes(termoBusca);
-                return atendeFiltroDia && atendeBusca;
+                
+                let atendeFiltroUnidade = true;
+                if (tipoPainel === 'rep' && filtroUnidade !== 'todos') {
+                    let unidadeMedico = m.unidade || 'Matriz';
+                    atendeFiltroUnidade = (unidadeMedico === filtroUnidade);
+                }
+
+                return atendeFiltroDia && atendeBusca && atendeFiltroUnidade;
             });
 
             if (filtrados.length === 0) {
@@ -643,11 +748,17 @@
                 let cor = m.status;
                 let texto = m.status === 'sim' ? 'Recebe' : m.status === 'nao' ? 'Não Recebe' : 'Agendamento';
                 let updateBadge = m.atualizadoEm ? `<span class="timestamp">Atualizado em: ${m.atualizadoEm}</span>` : '';
+                
+                let unidadeDefinida = m.unidade || "Matriz";
+                let classeUnidade = unidadeDefinida.toLowerCase();
 
                 containerLista.innerHTML += `
                     <div class="medico">
                         <div class="medico-info">
-                            <h3>${m.nome}</h3>
+                            <div class="medico-header-info">
+                                <h3>${m.nome}</h3>
+                                <span class="badge-unidade ${classeUnidade}">${unidadeDefinida}</span>
+                            </div>
                             <p class="horario">${m.horario}</p>
                             ${updateBadge}
                         </div>
@@ -662,6 +773,13 @@
             document.querySelectorAll(`#filtro-dias-${tipoPainel} .filter-btn`).forEach(b => b.classList.remove('active'));
             botao.classList.add('active');
             desenhar(tipoPainel);
+        }
+
+        function definirFiltroUnidade(unidade, botao) {
+            filtroUnidade = unidade;
+            document.querySelectorAll(`#filtro-unidade-rep .filter-btn`).forEach(b => b.classList.remove('active'));
+            botao.classList.add('active');
+            desenhar('rep');
         }
 
         function salvar() {
