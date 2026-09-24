@@ -1,578 +1,263 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Agenda de Representantes - Audioclínica</title>
+    <title>Agenda de Representantes - Clínica Otorrino</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0f4c81',
+                        'primary-hover': '#08355b',
+                        'bg-body': '#f4f7fa',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
-    <!-- SDKs do Firebase (Versão de Compatibilidade) -->
+    <!-- Firebase SDKs (Compat version) -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 
     <style>
-        :root {
-            --primary: #0A2540;          /* Azul Marinho Escuro */
-            --primary-hover: #001226;    /* Azul Marinho Mais Escuro */
-            --accent: #C5A059;           /* Dourado Elegante */
-            --accent-hover: #B38F46;     /* Dourado Mais Escuro */
-            --bg-body: #F8FAFC;          /* Fundo Branco/Off-White limpo */
-            --bg-card: #ffffff;          /* Fundo dos Cards Branco */
-            --text-main: #1E293B;        /* Texto Principal Escuro */
-            --text-muted: #64748B;       /* Texto Secundário */
-            --border: #E2E8F0;           /* Bordas Suaves */
-            --success: #10B981;          /* Verde Sucesso */
-            --danger: #EF4444;           /* Vermelho Erro */
-            --warning: #F59E0B;          /* Amarelo Alerta */
-            
-            /* Cores para as unidades */
-            --cor-matriz: #0A2540;       /* Mantém a identidade marinho */
-            --cor-filial: #C5A059;       /* Destaca a filial em dourado */
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        body {
-            background: var(--bg-body);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        /* Telas */
         .page {
-            display: none;
+            display: none !important;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
         }
         .page.active {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
+            display: flex !important;
+            opacity: 1;
         }
-
-        /* Tela de Login */
-        .login-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            padding: 20px;
-            background: linear-gradient(135deg, var(--primary), #11385C);
-            border-bottom: 5px solid var(--accent);
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
         }
-
-        .login-card {
-            background: white;
-            padding: 40px 30px;
-            border-radius: 16px;
-            box-shadow: 0 10px 35px rgba(0,0,0,0.2);
-            width: 100%;
-            max-width: 400px;
-            text-align: center;
-            border-top: 4px solid var(--accent);
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
         }
-
-        .login-card h1 {
-            color: var(--primary);
-            font-size: 26px;
-            font-weight: 700;
-            margin-bottom: 4px;
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
         }
-
-        .login-card p {
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-bottom: 24px;
-        }
-
-        /* Cabeçalho do App */
-        header {
-            background: var(--primary);
-            color: white;
-            padding: 20px 15px;
-            text-align: center;
-            box-shadow: 0 4px 12px rgba(10, 37, 64, 0.1);
-            position: relative;
-            border-bottom: 3px solid var(--accent);
-        }
-
-        header h1 {
-            font-size: 22px;
-            font-weight: 700;
-            margin-bottom: 4px;
-            color: #FFFFFF;
-        }
-
-        header p {
-            font-size: 13px;
-            color: var(--accent);
-            font-weight: 500;
-        }
-
-        .logout-btn {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            right: 15px;
-            background: transparent;
-            color: white;
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            width: auto;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.2s ease;
-        }
-        .logout-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        /* Grid layouts */
-        .container {
-            width: min(1200px, 95%);
-            margin: 20px auto;
-            display: grid;
-            gap: 20px;
-            flex: 1;
-        }
-
-        /* Grid do Admin: duas colunas */
-        .grid-admin {
-            grid-template-columns: 1.8fr 1.2fr;
-        }
-
-        /* Grid do Rep: coluna única */
-        .grid-rep {
-            grid-template-columns: 1fr;
-            max-width: 800px;
-        }
-
-        .card {
-            background: var(--bg-card);
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .card h2 {
-            color: var(--primary);
-            font-size: 17px;
-            font-weight: 600;
-            border-left: 4px solid var(--accent);
-            padding-left: 10px;
-            line-height: 1.2;
-        }
-
-        .filter-section {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 11px 14px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s;
-        }
-        .search-box input:focus {
-            border-color: var(--accent);
-        }
-
-        .filter-group-label {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-top: 2px;
-        }
-
-        /* FILTROS COMPACTOS */
-        .filter-buttons {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            padding-bottom: 2px;
-        }
-
-        .filter-btn {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            padding: 7px 12px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 500;
-            cursor: pointer;
-            flex-grow: 1;
-            text-align: center;
-            transition: all 0.2s ease;
-        }
-
-        .filter-btn:hover {
-            border-color: var(--accent);
-            color: var(--primary);
-        }
-
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-            font-weight: 600;
-        }
-
-        /* Estilo específico para os botões seletores de Unidade */
-        .filter-btn.unit-btn.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: var(--primary);
-        }
-
-        .lista-medicos {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .medico {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 14px;
-            gap: 12px;
-            background: #fff;
-            transition: box-shadow 0.2s;
-        }
-        .medico:hover {
-            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-        }
-
-        .medico-header-info {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .medico-info h3 {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-
-        .badge-unidade {
-            font-size: 10px;
-            text-transform: uppercase;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-            color: white;
-            display: inline-block;
-        }
-        .badge-unidade.matriz { background-color: var(--cor-matriz); border: 1px solid rgba(255,255,255,0.1); }
-        .badge-unidade.filial { background-color: var(--cor-filial); color: var(--primary); }
-
-        .medico-info .horario {
-            font-size: 12px;
-            color: var(--text-muted);
-            margin-top: 3px;
-        }
-
-        .medico-info .timestamp {
-            font-size: 10px;
-            color: #94A3B8;
-            margin-top: 5px;
-            display: block;
-        }
-
-        .status {
-            padding: 7px 12px;
-            border-radius: 30px;
-            color: white;
-            font-size: 11px;
-            font-weight: 600;
-            text-align: center;
-            min-width: 120px;
-            flex-shrink: 0;
-        }
-
-        .status.sim { background: var(--success); }
-        .status.nao { background: var(--danger); }
-        .status.agendamento { background: var(--warning); }
-
-        label {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        input, select {
-            width: 100%;
-            padding: 11px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            font-size: 13px;
-            outline: none;
-            background-color: #fff;
-            transition: border-color 0.2s;
-        }
-        input:focus, select:focus {
-            border-color: var(--accent);
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        button {
-            width: 100%;
-            border: none;
-            background: var(--primary);
-            color: white;
-            padding: 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background 0.2s;
-        }
-        button:hover {
-            background: var(--primary-hover);
-        }
-
-        /* Botão salvar ganha destaque dourado */
-        .btn-salvar {
-            background: var(--accent);
-            color: var(--primary);
-        }
-        .btn-salvar:hover {
-            background: var(--accent-hover);
-        }
-
-        .btn-secundario {
-            background: transparent;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-        }
-        .btn-secundario:hover {
-            background: rgba(0, 0, 0, 0.02);
-            color: var(--primary);
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            left: 20px;
-            margin: auto;
-            max-width: 350px;
-            background: var(--primary);
-            color: white;
-            border-left: 4px solid var(--accent);
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 13px;
-            text-align: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-            display: none;
-            z-index: 1000;
-        }
-
-        footer {
-            text-align: center;
-            color: var(--text-muted);
-            padding: 20px;
-            font-size: 11px;
-            border-top: 1px solid var(--border);
-            background: white;
-            margin-top: auto;
-        }
-
-        @media(max-width: 850px){
-            .grid-admin {
-                grid-template-columns: 1fr;
-            }
-            .medico {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-            .status {
-                width: 100%;
-                padding: 9px;
-            }
-            header {
-                padding: 15px 10px;
-            }
-            header h1 {
-                font-size: 19px;
-                margin-bottom: 2px;
-                padding-right: 60px;
-                text-align: left;
-            }
-            header p {
-                font-size: 11px;
-                text-align: left;
-            }
-            .logout-btn {
-                top: 50%;
-                transform: translateY(-50%);
-                padding: 6px 10px;
-            }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
         }
     </style>
 </head>
-<body>
+<body class="bg-slate-100 text-slate-800 font-sans flex flex-col min-h-full antialiased selection:bg-blue-100 selection:text-blue-900">
 
-    <!-- ================= TELA DE LOGIN ================= -->
-    <div id="tela-login" class="page active">
-        <div class="login-container">
-            <div class="login-card">
-                <h1>Audioclínica</h1>
-                <p>Insira seus dados de acesso</p>
-                <div class="form-group" style="text-align: left;">
-                    <div>
-                        <label for="usuario">Usuário</label>
-                        <input type="text" id="usuario" placeholder="admin ou representante" style="margin-top: 4px;">
+    <!-- ================= LOGIN SCREEN ================= -->
+    <div id="tela-login" class="page active flex-1 items-center justify-center p-4 bg-gradient-to-br from-[#0f4c81] via-[#165d9c] to-[#1d6fa5] min-h-screen">
+        <div class="bg-white/95 backdrop-blur-md p-8 sm:p-10 rounded-2xl shadow-2xl w-full max-w-[420px] text-center border border-white/20 transform transition-all duration-300 hover:shadow-[0_20px_50px_rgba(0,0,0,0.2)]">
+            <div class="w-16 h-16 bg-blue-50 text-primary rounded-2xl mx-auto flex items-center justify-center text-2xl mb-5 shadow-inner">
+                <i class="fa-solid fa-stethoscope"></i>
+            </div>
+            <h1 class="text-slate-900 font-bold text-2xl mb-1 tracking-tight">Clínica Otorrino</h1>
+            <p class="text-slate-500 text-sm mb-8 font-medium">Acesse o painel de agenda de representantes</p>
+            
+            <div class="space-y-4 text-left">
+                <div>
+                    <label for="usuario" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Usuário</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-regular fa-user text-xs"></i>
+                        </span>
+                        <input type="text" id="usuario" placeholder="admin ou otorrino" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
                     </div>
-                    <div>
-                        <label for="senha">Senha</label>
-                        <input type="password" id="senha" placeholder="Sua senha" style="margin-top: 4px;">
-                    </div>
-                    <button class="btn-salvar" onclick="realizarLogin()" style="margin-top: 8px;">Entrar no Painel</button>
                 </div>
+                <div>
+                    <label for="senha" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Senha</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-lock text-xs"></i>
+                        </span>
+                        <input type="password" id="senha" placeholder="Sua senha" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
+                    </div>
+                </div>
+                <button onclick="realizarLogin()" class="w-full mt-3 bg-primary hover:bg-[#08355b] text-white font-semibold py-3.5 px-4 rounded-xl shadow-lg shadow-blue-500/25 transition-all duration-200 transform active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span>Entrar no Painel</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket text-xs opacity-80"></i>
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- ================= TELA ADMINISTRADOR ================= -->
-    <div id="tela-admin" class="page">
-        <header>
-            <h1>Audioclínica</h1>
-            <p>Painel - Administrador</p>
-            <button class="logout-btn" onclick="logout()">Sair</button>
+    <!-- ================= ADMIN SCREEN ================= -->
+    <div id="tela-admin" class="page flex-1 flex-col">
+        <header class="bg-gradient-to-r from-[#0f4c81] to-[#1d6fa5] text-white py-5 px-6 shadow-md relative">
+            <div class="max-w-[1200px] mx-auto flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2.5">
+                        <i class="fa-solid fa-hospital text-blue-200 text-lg"></i>
+                        Clínica Otorrino
+                    </h1>
+                    <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Painel - Administrador (Clique em qualquer médico para editar)</p>
+                </div>
+                <button class="logout-btn bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 flex items-center gap-2 backdrop-blur-sm border border-white/10" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
         </header>
 
-        <div class="container grid-admin">
-            <div class="card">
-                <h2>Médicos disponíveis hoje (Admin)</h2>
+        <main class="w-[min(1000px,95%)] mx-auto my-6 flex-1 flex flex-col gap-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col gap-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <h2 class="text-primary font-bold text-base flex items-center gap-2.5 border-l-4 border-primary pl-3 py-0.5">
+                        <span>Gerenciamento de Médicos</span>
+                    </h2>
+                    <button onclick="resetar()" class="bg-slate-100 hover:bg-slate-200 text-slate-600 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Restaurar Originais</span>
+                    </button>
+                </div>
                 
-                <div class="filter-section">
-                    <div class="search-box">
-                        <input type="text" id="busca-admin" placeholder="Buscar médico pelo nome..." oninput="desenhar('admin')">
+                <div class="flex flex-col gap-3.5">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="busca-admin" placeholder="Buscar médico pelo nome..." oninput="desenhar('admin')" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
                     </div>
-                    <div class="filter-group-label">Filtrar por Dia</div>
-                    <div class="filter-buttons" id="filtro-dias-admin">
-                        <button class="filter-btn active" onclick="definirFiltroDia('todos', this, 'admin')">Todos</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('segunda', this, 'admin')">Seg</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('terça', this, 'admin')">Ter</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('quarta', this, 'admin')">Qua</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('quinta', this, 'admin')">Qui</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('sexta', this, 'admin')">Sex</button>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Filtrar por Dia</div>
+                        <div class="flex gap-1.5 flex-wrap" id="filtro-dias-admin">
+                            <button class="filter-btn active bg-primary text-white font-semibold border-primary px-3 py-1.5 rounded-xl text-xs transition-all shadow-sm flex-1 text-center" onclick="definirFiltroDia('todos', this, 'admin')">Todos</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('segunda', this, 'admin')">Seg</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('terça', this, 'admin')">Ter</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('quarta', this, 'admin')">Qua</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('quinta', this, 'admin')">Qui</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('sexta', this, 'admin')">Sex</button>
+                        </div>
                     </div>
                 </div>
-                <div id="lista-admin" class="lista-medicos"></div>
+                <div id="lista-admin" class="flex flex-col gap-3 mt-1"></div>
             </div>
-
-            <div class="card">
-                <h2>Gerenciador de Status</h2>
-                <div class="form-group">
-                    <div>
-                        <label for="medico">Selecione o Médico</label>
-                        <select id="medico" style="margin-top: 4px;"></select>
-                    </div>
-                    <div>
-                        <label for="status">Status de Recepção</label>
-                        <select id="status" style="margin-top: 4px;">
-                            <option value="sim">Recebe Representantes</option>
-                            <option value="nao">Não Recebe</option>
-                            <option value="agendamento">Somente Agendamento</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label for="horario">Horário / Observação</label>
-                        <input id="horario" placeholder="Ex: Segunda-feira • Manhã" style="margin-top: 4px;">
-                    </div>
-                    <div style="margin-top: 6px; display: flex; flex-direction: column; gap: 8px;">
-                        <button class="btn-salvar" onclick="salvar()">Salvar na Nuvem</button>
-                        <button class="btn-secundario" onclick="resetar()">Restaurar Originais</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <footer>Atualizado em tempo real • Audioclínica</footer>
+        </main>
+        <footer class="text-center text-slate-400 py-4 text-[11px] border-t border-slate-200 bg-white mt-auto font-medium">
+            Atualizado em tempo real • Clínica Otorrino
+        </footer>
     </div>
 
-    <!-- ================= TELA REPRESENTANTE ================= -->
-    <div id="tela-rep" class="page">
-        <header>
-            <h1>Audioclínica</h1>
-            <p>Painel de Agenda de Representantes</p>
-            <button class="logout-btn" onclick="logout()">Sair</button>
+    <!-- ================= REPRESENTATIVE SCREEN ================= -->
+    <div id="tela-rep" class="page flex-1 flex-col">
+        <header class="bg-gradient-to-r from-[#0f4c81] to-[#1d6fa5] text-white py-5 px-6 shadow-md relative">
+            <div class="max-w-[1200px] mx-auto flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight flex items-center gap-2.5">
+                        <i class="fa-solid fa-hospital text-blue-200 text-lg"></i>
+                        Clínica Otorrino
+                    </h1>
+                    <p class="text-xs sm:text-sm text-blue-100 font-medium mt-0.5">Painel de Agenda de Representantes</p>
+                </div>
+                <button class="logout-btn bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 flex items-center gap-2 backdrop-blur-sm border border-white/10" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
         </header>
 
-        <div class="container grid-rep">
-            <div class="card">
-                <h2>Médicos disponíveis hoje</h2>
+        <main class="w-[min(800px,95%)] mx-auto my-6 flex-1 flex flex-col">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200 flex flex-col gap-4">
+                <h2 class="text-primary font-bold text-base flex items-center gap-2.5 border-l-4 border-primary pl-3 py-0.5">
+                    <span>Médicos disponíveis hoje</span>
+                </h2>
                 
-                <div class="filter-section">
-                    <div class="search-box">
-                        <input type="text" id="busca-rep" placeholder="Buscar médico pelo nome..." oninput="desenhar('rep')">
+                <div class="flex flex-col gap-3.5">
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="busca-rep" placeholder="Buscar médico pelo nome..." oninput="desenhar('rep')" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
                     </div>
-                    
-                    <!-- SELETOR DE UNIDADE: EXCLUSIVO DO REPRESENTANTE -->
-                    <div class="filter-group-label">Filtrar por Unidade</div>
-                    <div class="filter-buttons" id="filtro-unidade-rep">
-                        <button class="filter-btn unit-btn active" onclick="definirFiltroUnidade('todos', this)">Ver Todas</button>
-                        <button class="filter-btn unit-btn" onclick="definirFiltroUnidade('Matriz', this)">Matriz</button>
-                        <button class="filter-btn unit-btn" onclick="definirFiltroUnidade('Filial', this)">Filial</button>
-                    </div>
-
-                    <div class="filter-group-label">Filtrar por Dia</div>
-                    <div class="filter-buttons" id="filtro-dias-rep">
-                        <button class="filter-btn active" onclick="definirFiltroDia('todos', this, 'rep')">Todos</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('segunda', this, 'rep')">Seg</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('terça', this, 'rep')">Ter</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('quarta', this, 'rep')">Qua</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('quinta', this, 'rep')">Qui</button>
-                        <button class="filter-btn" onclick="definirFiltroDia('sexta', this, 'rep')">Sex</button>
+                    <div>
+                        <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Filtrar por Dia</div>
+                        <div class="flex gap-1.5 flex-wrap" id="filtro-dias-rep">
+                            <button class="filter-btn active bg-primary text-white font-semibold border-primary px-3 py-1.5 rounded-xl text-xs transition-all shadow-sm flex-1 text-center" onclick="definirFiltroDia('todos', this, 'rep')">Todos</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('segunda', this, 'rep')">Seg</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('terça', this, 'rep')">Ter</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('quarta', this, 'rep')">Qua</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('quinta', this, 'rep')">Qui</button>
+                            <button class="filter-btn bg-transparent text-slate-500 border border-slate-200 hover:bg-slate-50 px-3 py-1.5 rounded-xl text-xs transition-all flex-1 text-center" onclick="definirFiltroDia('sexta', this, 'rep')">Sex</button>
+                        </div>
                     </div>
                 </div>
-                <div id="lista-rep" class="lista-medicos"></div>
+                <div id="lista-rep" class="flex flex-col gap-3 mt-1"></div>
             </div>
-        </div>
-        <footer>Atualizado em tempo real • Audioclínica</footer>
+        </main>
+        <footer class="text-center text-slate-400 py-4 text-[11px] border-t border-slate-200 bg-white mt-auto font-medium">
+            Atualizado em tempo real • Clínica Otorrino
+        </footer>
     </div>
 
-    <div id="toast" class="toast"></div>
+    <!-- ================= EDIT MODAL (ADMIN) ================= -->
+    <div id="modal-editar" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-slate-100 transform scale-95 transition-all duration-300" id="modal-content-box">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-primary font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-pen"></i>
+                    <span id="modal-titulo-medico">Editar Médico</span>
+                </h3>
+                <button onclick="fecharModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            
+            <input type="hidden" id="edit-index">
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Unidade (Local de Atendimento)</label>
+                    <select id="edit-unidade" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
+                        <option value="matriz">Matriz</option>
+                        <option value="filial">Filial</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Status de Recepção</label>
+                    <select id="edit-status" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
+                        <option value="sim">Recebe Representantes</option>
+                        <option value="nao">Não Recebe</option>
+                        <option value="agendamento">Somente Agendamento</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Horário / Observação</label>
+                    <input id="edit-horario" placeholder="Ex: Segunda-feira • Manhã" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-primary transition-all">
+                </div>
+                <div class="pt-3 flex gap-3">
+                    <button onclick="fecharModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold py-3 px-4 rounded-xl transition-all text-xs sm:text-sm">Cancelar</button>
+                    <button onclick="salvarEdicaoModal()" class="flex-1 bg-primary hover:bg-[#08355b] text-white font-semibold py-3 px-4 rounded-xl shadow-md shadow-blue-500/20 transition-all text-xs sm:text-sm flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
+                        <span>Salvar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="fixed bottom-6 inset-x-0 mx-auto max-w-xs bg-slate-800 text-white px-5 py-3 rounded-2xl text-xs font-medium text-center shadow-2xl transition-all duration-300 transform translate-y-12 opacity-0 pointer-events-none z-50 border border-slate-700/50 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-circle-info text-blue-400"></i>
+        <span id="toast-text"></span>
+    </div>
 
     <script>
-        // ================= CONFIGURAÇÃO DO FIREBASE =================
-
+        // ================= FIREBASE CONFIG =================
         const firebaseConfig = {
             apiKey: "AIzaSyA8rgNrBIulvZenaWwTOnsu2piBzJ_-sKo",
             authDomain: "representante-e4c2a.firebaseapp.com",
@@ -586,61 +271,66 @@
 
         let database = null;
         if(firebaseConfig.apiKey !== "SUA_API_KEY") {
-            firebase.initializeApp(firebaseConfig);
-            database = firebase.database();
+            try {
+                firebase.initializeApp(firebaseConfig);
+                database = firebase.database();
+            } catch(e) {
+                console.warn("Erro ao iniciar Firebase:", e);
+            }
         }
 
-        // ================= CONTROLE DE LOGINS =================
+        // ================= USER CREDENTIALS & DATA =================
         const USUARIOS = {
-            admin: { usuario: "admin", senha: "1436", tela: "tela-admin" },
+            admin: { usuario: "admin", senha: "123", tela: "tela-admin" },
             representante: { usuario: "otorrino", senha: "321", tela: "tela-rep" }
         };
 
         const padrao = [
             // MATRIZ
-            { nome: "Marco Aurélio", unidade: "Matriz", status: "sim", horario: "Terça-feira • Manhã" },
-            { nome: "Allex Itar Ogawa", unidade: "Matriz", status: "sim", horario: "Quinta-feira • Tarde" },
-            { nome: "Lúcio Eidy Takemoto", unidade: "Matriz", status: "sim", horario: "Sexta-feira • Após o último paciente" },
-            { nome: "Orson Norio Takemoto", unidade: "Matriz", status: "sim", horario: "Sexta-feira • Após o último paciente" },
-            { nome: "André Toshio Matsuda", unidade: "Matriz", status: "sim", horario: "Segunda a Quinta • A partir das 10h30 | Sexta • Tarde" },
-            { nome: "Denis Ueda", unidade: "Matriz", status: "sim", horario: "Segunda a Sexta • Tarde" },
-            { nome: "Gustavo Alcântara", unidade: "Matriz", status: "sim", horario: "Segunda • Dia todo | Terça • Tarde | Quarta • Manhã | Quinta • Tarde" },
-            { nome: "Eduardo Farinazzo", unidade: "Matriz", status: "sim", horario: "Quarta • Tarde | Quinta • Dia todo | Sexta • Manhã" },
+            { nome: "Marco Aurélio", status: "sim", horario: "Terça-feira • Manhã", unidade: "matriz" },
+            { nome: "Allex Itar Ogawa", status: "sim", horario: "Quinta-feira • Tarde", unidade: "matriz" },
+            { nome: "Lúcio Eidy Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente", unidade: "matriz" },
+            { nome: "Orson Norio Takemoto", status: "sim", horario: "Sexta-feira • Após o último paciente", unidade: "matriz" },
+            { nome: "André Toshio Matsuda", status: "sim", horario: "Segunda a Quinta • A partir das 10h30 | Sexta • Tarde", unidade: "matriz" },
+            { nome: "Denis Ueda", status: "sim", horario: "Segunda a Sexta • Tarde", unidade: "matriz" },
+            { nome: "Gustavo Alcântara", status: "sim", horario: "Segunda • Dia todo | Terça • Tarde | Quarta • Manhã | Quinta • Tarde", unidade: "matriz" },
+            { nome: "Eduardo Farinazzo", status: "sim", horario: "Quarta • Tarde | Quinta • Dia todo | Sexta • Manhã", unidade: "matriz" },
             
             // FILIAL
-            { nome: "Fabrizio Almeida Prado", unidade: "Filial", status: "sim", horario: "Segunda-feira, Terça-feira, Quinta-feira • Período da tarde" },
-            { nome: "Felipe De Oliveira", unidade: "Filial", status: "sim", horario: "Quarta-feira • 13h30" },
-            { nome: "João Paulo Bispo", unidade: "Filial", status: "sim", horario: "Terça-feira, Quarta-feira, Sexta-feira • De manhã" },
-            { nome: "Heloisa Bortholazzi", unidade: "Filial", status: "sim", horario: "Terça-feira, Sexta-feira • Após o último paciente (11h30)" },
-            { nome: "Carolina Dorigon", unidade: "Filial", status: "sim", horario: "Quinta-feira • Após o último paciente (17h30)" },
-            { nome: "Bruna Maria Cristino", unidade: "Filial", status: "sim", horario: "Terça-feira • Após o último paciente (11h30)" }
+            { nome: "Fabrizio Almeida Prado", status: "sim", horario: "Segunda-feira, Terça-feira, Quinta-feira • Período da tarde", unidade: "filial" },
+            { nome: "Felipe De Oliveira", status: "sim", horario: "Quarta-feira • 13h30", unidade: "filial" },
+            { nome: "João Paulo Bispo", status: "sim", horario: "Terça-feira, Quarta-feira, Sexta-feira • Manhã", unidade: "filial" },
+            { nome: "Heloisa Bortholazzi", status: "sim", horario: "Terça-feira, Sexta-feira • Após o último paciente (11h30)", unidade: "filial" },
+            { nome: "Carolina Dorigon", status: "sim", horario: "Quinta-feira • Após o último paciente (17h30)", unidade: "filial" },
+            { nome: "Bruna Maria Cristino", status: "sim", horario: "Terça-feira • Após o último paciente (11h30)", unidade: "filial" }
         ];
 
         let medicos = padrao.map(m => ({ ...m, atualizadoEm: null }));
         let filtroDia = 'todos';
-        let filtroUnidade = 'todos';
 
         const sessaoSalva = localStorage.getItem("clinica_sessao");
         if(sessaoSalva && USUARIOS[sessaoSalva]) {
             mudarTela(USUARIOS[sessaoSalva].tela);
+        } else {
+            mudarTela("tela-login");
         }
 
         function realizarLogin() {
             const uInput = document.getElementById("usuario").value.trim().toLowerCase();
             const sInput = document.getElementById("senha").value;
 
-            let credencialValida = null;
+            let chaveEncontrada = null;
             for (let chave in USUARIOS) {
                 if (USUARIOS[chave].usuario === uInput && USUARIOS[chave].senha === sInput) {
-                    credencialValida = USUARIOS[chave];
+                    chaveEncontrada = chave;
                     break;
                 }
             }
 
-            if(credencialValida) {
-                localStorage.setItem("clinica_sessao", uInput);
-                mudarTela(credencialValida.tela);
-                mostrarToast("Acesso concedido!");
+            if(chaveEncontrada) {
+                localStorage.setItem("clinica_sessao", chaveEncontrada);
+                mudarTela(USUARIOS[chaveEncontrada].tela);
+                mostrarToast("Acesso concedido com sucesso!");
             } else {
                 mostrarToast("Usuário ou senha incorretos.");
             }
@@ -649,13 +339,19 @@
         function logout() {
             localStorage.removeItem("clinica_sessao");
             mudarTela("tela-login");
+            mostrarToast("Sessão encerrada.");
         }
 
         function mudarTela(idTela) {
-            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-            document.getElementById(idTela).classList.add("active");
-            if(idTela !== 'tela-login') {
-                escutarBanco();
+            document.querySelectorAll(".page").forEach(p => {
+                p.classList.remove("active");
+            });
+            const t = document.getElementById(idTela);
+            if(t) {
+                t.classList.add("active");
+                if(idTela !== 'tela-login') {
+                    escutarBanco();
+                }
             }
         }
 
@@ -664,8 +360,7 @@
                 database.ref("medicos").on("value", (snapshot) => {
                     const dados = snapshot.val();
                     if(dados) {
-                        medicos = dados;
-                        carregarSelect();
+                        medicos = dados.map(m => ({ ...m, unidade: m.unidade || "matriz" }));
                         desenhar('admin');
                         desenhar('rep');
                     } else {
@@ -674,36 +369,12 @@
                 });
             } else {
                 const locais = localStorage.getItem("medicos_local");
-                if (locais) medicos = JSON.parse(locais);
-                carregarSelect();
+                if (locais) {
+                    medicos = JSON.parse(locais).map(m => ({ ...m, unidade: m.unidade || "matriz" }));
+                }
                 desenhar('admin');
                 desenhar('rep');
             }
-        }
-
-        function carregarSelect() {
-            const medicoSelect = document.getElementById("medico");
-            if(!medicoSelect) return;
-            medicoSelect.innerHTML = "";
-            medicos.forEach((m, i) => {
-                let op = document.createElement("option");
-                op.value = i;
-                op.textContent = `${m.nome} (${m.unidade || 'Matriz'})`;
-                medicoSelect.appendChild(op);
-            });
-            preencherCampos();
-        }
-
-        function preencherCampos() {
-            const medicoSelect = document.getElementById("medico");
-            if(!medicoSelect || !medicos[medicoSelect.value]) return;
-            let m = medicos[medicoSelect.value];
-            document.getElementById("status").value = m.status;
-            document.getElementById("horario").value = m.horario;
-        }
-
-        if(document.getElementById("medico")) {
-            document.getElementById("medico").onchange = preencherCampos;
         }
 
         function verificarDiaNoHorario(textoHorario, diaAlvo) {
@@ -724,83 +395,139 @@
             if(!containerLista) return;
 
             containerLista.innerHTML = "";
-            const termoBusca = document.getElementById(`busca-${tipoPainel}`).value.toLowerCase();
+            const buscaInput = document.getElementById(`busca-${tipoPainel}`);
+            const termoBusca = buscaInput ? buscaInput.value.toLowerCase() : "";
 
-            const filtrados = medicos.filter(m => {
+            const filtrados = medicos.map((m, index) => ({ ...m, originalIndex: index })).filter(m => {
                 const atendeFiltroDia = verificarDiaNoHorario(m.horario, filtroDia);
                 const atendeBusca = m.nome.toLowerCase().includes(termoBusca);
-                
-                let atendeFiltroUnidade = true;
-                if (tipoPainel === 'rep' && filtroUnidade !== 'todos') {
-                    let unidadeMedico = m.unidade || 'Matriz';
-                    atendeFiltroUnidade = (unidadeMedico === filtroUnidade);
-                }
-
-                return atendeFiltroDia && atendeBusca && atendeFiltroUnidade;
+                return atendeFiltroDia && atendeBusca;
             });
 
             if (filtrados.length === 0) {
-                containerLista.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--text-muted); font-size: 13px;">Nenhum registro correspondente.</div>`;
+                containerLista.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs font-medium bg-slate-50 rounded-xl border border-dashed border-slate-200">Nenhum registro correspondente.</div>`;
                 return;
             }
 
-            filtrados.forEach(m => {
-                let cor = m.status;
-                let texto = m.status === 'sim' ? 'Recebe' : m.status === 'nao' ? 'Não Recebe' : 'Agendamento';
-                let updateBadge = m.atualizadoEm ? `<span class="timestamp">Atualizado em: ${m.atualizadoEm}</span>` : '';
-                
-                let unidadeDefinida = m.unidade || "Matriz";
-                let classeUnidade = unidadeDefinida.toLowerCase();
+            const matriz = filtrados.filter(m => (m.unidade || "matriz") === "matriz");
+            const filial = filtrados.filter(m => m.unidade === "filial");
 
-                containerLista.innerHTML += `
-                    <div class="medico">
-                        <div class="medico-info">
-                            <div class="medico-header-info">
-                                <h3>${m.nome}</h3>
-                                <span class="badge-unidade ${classeUnidade}">${unidadeDefinida}</span>
-                            </div>
-                            <p class="horario">${m.horario}</p>
-                            ${updateBadge}
+            let conteudoHTML = "";
+
+            if(matriz.length > 0) {
+                conteudoHTML += `<div class="text-[11px] font-bold text-primary uppercase tracking-wider mt-2 mb-1 pb-1 border-b border-slate-100 flex items-center gap-1.5"><i class="fa-solid fa-building text-[10px]"></i> Unidade Matriz</div>`;
+                matriz.forEach(m => {
+                    conteudoHTML += gerarHTMLMedico(m, tipoPainel);
+                });
+            }
+
+            if(filial.length > 0) {
+                conteudoHTML += `<div class="text-[11px] font-bold text-primary uppercase tracking-wider mt-5 mb-1 pb-1 border-b border-slate-100 flex items-center gap-1.5"><i class="fa-solid fa-code-branch text-[10px]"></i> Unidade Filial</div>`;
+                filial.forEach(m => {
+                    conteudoHTML += gerarHTMLMedico(m, tipoPainel);
+                });
+            }
+
+            containerLista.innerHTML = conteudoHTML;
+        }
+
+        function gerarHTMLMedico(m, tipoPainel) {
+            let statusClass = '';
+            let statusText = '';
+            if (m.status === 'sim') {
+                statusClass = 'bg-emerald-500 text-white';
+                statusText = 'Recebe';
+            } else if (m.status === 'nao') {
+                statusClass = 'bg-rose-500 text-white';
+                statusText = 'Não Recebe';
+            } else {
+                statusClass = 'bg-amber-500 text-white';
+                statusText = 'Agendamento';
+            }
+
+            let updateBadge = m.atualizadoEm ? `<span class="text-[10px] text-slate-400 mt-1 block font-medium flex items-center gap-1"><i class="fa-regular fa-clock"></i> Atualizado em: ${m.atualizadoEm}</span>` : '';
+            
+            const isAdmin = tipoPainel === 'admin';
+            const clickAttr = isAdmin ? `onclick="abrirModal(${m.originalIndex})"` : '';
+            const cursorClass = isAdmin ? `cursor-pointer hover:border-primary hover:shadow-md hover:bg-blue-50/20` : `hover:border-blue-200 hover:shadow-sm`;
+
+            return `
+                <div ${clickAttr} class="flex flex-col sm:flex-row justify-between items-start sm:items-center border border-slate-200/80 rounded-xl p-3.5 gap-3 bg-white transition-all duration-200 ${cursorClass} group">
+                    <div class="flex flex-col gap-0.5">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-xs sm:text-sm font-bold text-slate-800 ${isAdmin ? 'group-hover:text-primary transition-colors' : ''}">${m.nome}</h3>
+                            ${isAdmin ? '<span class="text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity font-semibold flex items-center gap-1 bg-blue-50 px-2 py-0.5 rounded-md"><i class="fa-solid fa-pen-to-square"></i> Editar</span>' : ''}
                         </div>
-                        <div class="status ${cor}">${texto}</div>
+                        <p class="text-xs text-slate-500 font-medium">${m.horario}</p>
+                        ${updateBadge}
                     </div>
-                `;
-            });
+                    <div class="px-3 py-1.5 rounded-full text-[11px] font-semibold text-center min-w-[115px] shadow-sm ${statusClass} flex items-center justify-center gap-1.5 self-end sm:self-center">
+                        <span>${statusText}</span>
+                    </div>
+                </div>
+            `;
         }
 
-        function definirFiltroDia(dia, botao, tipoPainel) {
-            filtroDia = dia;
-            document.querySelectorAll(`#filtro-dias-${tipoPainel} .filter-btn`).forEach(b => b.classList.remove('active'));
-            botao.classList.add('active');
-            desenhar(tipoPainel);
+        function abrirModal(index) {
+            const m = medicos[index];
+            if(!m) return;
+
+            document.getElementById("edit-index").value = index;
+            document.getElementById("modal-titulo-medico").textContent = `Editar: ${m.nome}`;
+            document.getElementById("edit-unidade").value = m.unidade || "matriz";
+            document.getElementById("edit-status").value = m.status;
+            document.getElementById("edit-horario").value = m.horario;
+
+            const modal = document.getElementById("modal-editar");
+            const box = document.getElementById("modal-content-box");
+            modal.classList.remove("opacity-0", "pointer-events-none");
+            box.classList.remove("scale-95");
+            box.classList.add("scale-100");
         }
 
-        function definirFiltroUnidade(unidade, botao) {
-            filtroUnidade = unidade;
-            document.querySelectorAll(`#filtro-unidade-rep .filter-btn`).forEach(b => b.classList.remove('active'));
-            botao.classList.add('active');
-            desenhar('rep');
+        function fecharModal() {
+            const modal = document.getElementById("modal-editar");
+            const box = document.getElementById("modal-content-box");
+            modal.classList.add("opacity-0", "pointer-events-none");
+            box.classList.remove("scale-100");
+            box.classList.add("scale-95");
         }
 
-        function salvar() {
-            const medicoSelect = document.getElementById("medico");
-            let idx = medicoSelect.value;
+        function salvarEdicaoModal() {
+            const index = document.getElementById("edit-index").value;
+            if(index === "" || !medicos[index]) return;
+
             const agora = new Date();
             const dataFormatada = agora.toLocaleDateString('pt-BR') + ' ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
-            medicos[idx].status = document.getElementById("status").value;
-            medicos[idx].horario = document.getElementById("horario").value;
-            medicos[idx].atualizadoEm = dataFormatada;
+            medicos[index].unidade = document.getElementById("edit-unidade").value;
+            medicos[index].status = document.getElementById("edit-status").value;
+            medicos[index].horario = document.getElementById("edit-horario").value;
+            medicos[index].atualizadoEm = dataFormatada;
+
+            fecharModal();
 
             if (database) {
                 database.ref("medicos").set(medicos).then(() => {
-                    mostrarToast("Alterações propagadas para todos!");
+                    mostrarToast("Alterações salvas e sincronizadas!");
                 });
             } else {
                 localStorage.setItem("medicos_local", JSON.stringify(medicos));
                 desenhar('admin');
-                mostrarToast("Salvo localmente (Configure o Firebase para sincronizar!).");
+                desenhar('rep');
+                mostrarToast("Salvo localmente!");
             }
+        }
+
+        function definirFiltroDia(dia, botao, tipoPainel) {
+            filtroDia = dia;
+            document.querySelectorAll(`#filtro-dias-${tipoPainel} .filter-btn`).forEach(b => {
+                b.classList.remove('active', 'bg-primary', 'text-white', 'font-semibold', 'border-primary', 'shadow-sm');
+                b.classList.add('bg-transparent', 'text-slate-500', 'border-slate-200');
+            });
+            botao.classList.remove('bg-transparent', 'text-slate-500', 'border-slate-200');
+            botao.classList.add('active', 'bg-primary', 'text-white', 'font-semibold', 'border-primary', 'shadow-sm');
+            desenhar(tipoPainel);
         }
 
         function resetar() {
@@ -811,6 +538,7 @@
                 } else {
                     localStorage.setItem("medicos_local", JSON.stringify(medicos));
                     desenhar('admin');
+                    desenhar('rep');
                 }
                 mostrarToast("Configurações originais restauradas!");
             }
@@ -818,9 +546,14 @@
 
         function mostrarToast(mensagem) {
             const toast = document.getElementById("toast");
-            toast.textContent = mensagem;
-            toast.style.display = "block";
-            setTimeout(() => { toast.style.display = "none"; }, 3500);
+            const toastText = document.getElementById("toast-text");
+            toastText.textContent = mensagem;
+            toast.classList.remove("translate-y-12", "opacity-0", "pointer-events-none");
+            toast.classList.add("translate-y-0", "opacity-100");
+            setTimeout(() => { 
+                toast.classList.remove("translate-y-0", "opacity-100");
+                toast.classList.add("translate-y-12", "opacity-0", "pointer-events-none");
+            }, 3500);
         }
     </script>
 </body>
